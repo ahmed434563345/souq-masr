@@ -44,6 +44,31 @@ const Checkout = () => {
       setIsProcessing(false);
       return;
     }
+
+    // Save/update customer profile if requested
+    if (saveInfo) {
+      try {
+        const [firstName, ...rest] = (shippingInfo.fullName || '').trim().split(' ');
+        const lastName = rest.join(' ');
+        const { error: profileError } = await supabase
+          .from('profiles')
+          .upsert({
+            id: user.id,
+            email: shippingInfo.email,
+            first_name: firstName || null,
+            last_name: lastName || null,
+            phone: shippingInfo.phone,
+            address: shippingInfo.address,
+            city: shippingInfo.city,
+          });
+        if (profileError) {
+          console.error('Failed to save customer profile:', profileError);
+        }
+      } catch (e) {
+        console.error('Unexpected error saving customer profile:', e);
+      }
+    }
+
     const orderId = `ORD-${Date.now()}`;
     const placedOrderItems = cartItems.map(item => ({
       product_id: item.id,
@@ -63,6 +88,7 @@ const Checkout = () => {
         return;
       }
     }
+
     const order = {
       id: orderId,
       items: cartItems,
