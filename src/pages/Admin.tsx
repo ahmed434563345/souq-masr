@@ -49,19 +49,30 @@ const Admin = () => {
           console.log('User is admin, setting up admin role in database');
           
           try {
-            const { error: roleError } = await supabase
+            const { data: existingRole, error: checkError } = await supabase
               .from('user_roles')
-              .upsert({ 
-                user_id: user.id, 
-                role: 'admin' 
-              }, {
-                onConflict: 'user_id,role'
-              });
-            
-            if (roleError) {
-              console.log('Role upsert error (this is often normal):', roleError);
+              .select('id')
+              .eq('user_id', user.id)
+              .eq('role', 'admin')
+              .maybeSingle();
+
+            if (checkError) {
+              console.log('Role lookup error:', checkError);
+            } else if (!existingRole) {
+              const { error: insertError } = await supabase
+                .from('user_roles')
+                .insert({ 
+                  user_id: user.id, 
+                  role: 'admin' 
+                });
+
+              if (insertError) {
+                console.log('Role insert error:', insertError);
+              } else {
+                console.log('Admin role set successfully');
+              }
             } else {
-              console.log('Admin role set successfully');
+              console.log('Admin role already present');
             }
           } catch (roleError) {
             console.log('Error setting admin role:', roleError);
