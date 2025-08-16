@@ -9,8 +9,10 @@ import AISearchBar from '@/components/AISearchBar';
 import CartWishlistCounter from '@/components/CartWishlistCounter';
 import { supabase } from '@/integrations/supabase/client'; // Add this import
 
+interface MinimalUser { email?: string | null }
+
 const Navigation = () => {
-  const [user, setUser] = useState<any>(null);
+  const [user, setUser] = useState<MinimalUser | null>(null);
   const navigate = useNavigate();
 
   useEffect(() => {

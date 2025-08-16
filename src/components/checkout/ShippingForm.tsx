@@ -5,11 +5,12 @@ import { Label } from '@/components/ui/label';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Checkbox } from '@/components/ui/checkbox';
 import { MapPin } from 'lucide-react';
+import type { ShippingInfo } from '@/hooks/useCheckoutForm';
 
 interface ShippingFormProps {
-  shippingInfo: any;
+  shippingInfo: ShippingInfo;
   handleInputChange: (e: React.ChangeEvent<HTMLInputElement>) => void;
-  setShippingInfo: (v: any) => void;
+  setShippingInfo: React.Dispatch<React.SetStateAction<ShippingInfo>>;
   saveInfo: boolean;
   setSaveInfo: (v: boolean) => void;
 }
@@ -64,7 +65,7 @@ export default function ShippingForm({
           </div>
           <div>
             <Label htmlFor="governorate">Governorate *</Label>
-            <Select value={shippingInfo.governorate} onValueChange={value => setShippingInfo((prev: any) => ({ ...prev, governorate: value }))}>
+            <Select value={shippingInfo.governorate} onValueChange={value => setShippingInfo((prev) => ({ ...prev, governorate: value }))}>
               <SelectTrigger>
                 <SelectValue placeholder="Select governorate" />
               </SelectTrigger>

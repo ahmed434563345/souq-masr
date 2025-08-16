@@ -1,8 +1,18 @@
 
 import OrderSummary from "@/components/checkout/OrderSummary";
 
+interface CartItem {
+  id: string;
+  name: string;
+  price: number;
+  image: string;
+  category: string;
+  quantity: number;
+  size: string;
+}
+
 interface CheckoutSidebarProps {
-  cartItems: any[];
+  cartItems: CartItem[];
   subtotal: number;
   shippingCost: number;
   tax: number;

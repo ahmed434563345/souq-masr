@@ -115,7 +115,7 @@ const ConversationalAuth = ({ mode = 'register' }: { mode?: 'register' | 'login'
         setStep('security');
         break;
         
-      case 'security':
+      case 'security': {
         if (!authData.securityQuestion || !authData.securityAnswer) {
           toast.error('Please complete security settings');
           setIsLoading(false);
@@ -138,8 +138,9 @@ const ConversationalAuth = ({ mode = 'register' }: { mode?: 'register' | 'login'
         await sendEmailNotification('registration', authData.email);
         setStep('complete');
         break;
-        
-      case 'login':
+      }
+      
+      case 'login': {
         if (!authData.email || !authData.password) {
           toast.error('Please enter email and password');
           setIsLoading(false);
@@ -161,6 +162,7 @@ const ConversationalAuth = ({ mode = 'register' }: { mode?: 'register' | 'login'
         toast.success('Welcome back!');
         window.location.href = loginUser.isAdmin ? '/admin' : '/';
         break;
+      }
     }
     
     setIsLoading(false);

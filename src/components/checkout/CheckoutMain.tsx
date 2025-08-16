@@ -2,11 +2,12 @@
 import ShippingForm from "@/components/checkout/ShippingForm";
 import ShippingMethodSelect from "@/components/checkout/ShippingMethodSelect";
 import PaymentForm from "@/components/checkout/PaymentForm";
+import type { ShippingInfo } from "@/hooks/useCheckoutForm";
 
 interface CheckoutMainProps {
-  shippingInfo: any;
+  shippingInfo: ShippingInfo;
   handleInputChange: (e: React.ChangeEvent<HTMLInputElement>) => void;
-  setShippingInfo: (v: any) => void;
+  setShippingInfo: React.Dispatch<React.SetStateAction<ShippingInfo>>;
   saveInfo: boolean;
   setSaveInfo: (v: boolean) => void;
   shippingMethod: string;

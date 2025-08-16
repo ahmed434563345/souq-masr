@@ -20,6 +20,8 @@ interface Product {
   brand?: string;
 }
 
+type CartItem = Product & { quantity: number; size?: string; addedAt?: string };
+
 interface ProductCardProps {
   product: Product;
   onWishlistChange?: (productId: string) => void;
@@ -34,8 +36,8 @@ const ProductCard = ({ product, onWishlistChange }: ProductCardProps) => {
   const productImage = product.images?.[0] || product.image || '/placeholder.svg';
 
   useEffect(() => {
-    const wishlist = JSON.parse(localStorage.getItem('wishlist') || '[]');
-    setIsWishlisted(wishlist.some((item: any) => item.id === product.id));
+    const wishlist = (JSON.parse(localStorage.getItem('wishlist') || '[]') as Product[]);
+    setIsWishlisted(wishlist.some((item) => item.id === product.id));
   }, [product.id]);
 
   const checkAuthentication = () => {
@@ -57,16 +59,16 @@ const ProductCard = ({ product, onWishlistChange }: ProductCardProps) => {
     }
     
     setIsLoading(true);
-    const cart = JSON.parse(localStorage.getItem('cart') || '[]');
+    const cart = (JSON.parse(localStorage.getItem('cart') || '[]') as CartItem[]);
     
-    const cartItem = {
+    const cartItem: CartItem = {
       ...product,
       quantity: 1,
       size: 'One Size',
       addedAt: new Date().toISOString()
     };
     
-    const existingItemIndex = cart.findIndex((item: any) => item.id === product.id);
+    const existingItemIndex = cart.findIndex((item) => item.id === product.id);
     if (existingItemIndex > -1) {
       cart[existingItemIndex].quantity += 1;
     } else {
@@ -86,11 +88,11 @@ const ProductCard = ({ product, onWishlistChange }: ProductCardProps) => {
   const handleToggleWishlist = () => {
     if (!checkAuthentication()) return;
     
-    const wishlist = JSON.parse(localStorage.getItem('wishlist') || '[]');
-    let updatedWishlist;
+    const wishlist = (JSON.parse(localStorage.getItem('wishlist') || '[]') as Product[]);
+    let updatedWishlist: Product[];
     
     if (isWishlisted) {
-      updatedWishlist = wishlist.filter((item: any) => item.id !== product.id);
+      updatedWishlist = wishlist.filter((item) => item.id !== product.id);
       toast.success(`${product.name} removed from wishlist`);
       onWishlistChange?.(product.id);
     } else {

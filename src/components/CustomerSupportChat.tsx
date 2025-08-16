@@ -26,13 +26,15 @@ interface UserProfile {
   email: string | null;
 }
 
+interface UserWithProfile { user_id: string; profile: UserProfile }
+
 const CustomerSupportChat = () => {
   const [selectedUserId, setSelectedUserId] = useState<string | null>(null);
   const [newMessage, setNewMessage] = useState('');
   const queryClient = useQueryClient();
 
   // Get all users with messages
-  const { data: usersWithMessages = [] } = useQuery({
+  const { data: usersWithMessages = [] } = useQuery<UserWithProfile[]>({
     queryKey: ['users-with-messages'],
     queryFn: async () => {
       const { data, error } = await supabase
@@ -46,16 +48,19 @@ const CustomerSupportChat = () => {
       if (error) throw error;
       
       // Get unique users
-      const uniqueUsers = data.reduce((acc: any[], curr) => {
-        const existingUser = acc.find(u => u.user_id === curr.user_id);
-        if (!existingUser) {
-          acc.push({
-            user_id: curr.user_id,
-            profile: curr.profiles
-          });
-        }
-        return acc;
-      }, []);
+      const uniqueUsers = (data as Array<{ user_id: string; profiles: UserProfile }>).reduce(
+        (acc: UserWithProfile[], curr: { user_id: string; profiles: UserProfile }) => {
+          const exists = acc.find(u => u.user_id === curr.user_id);
+          if (!exists) {
+            acc.push({
+              user_id: curr.user_id,
+              profile: curr.profiles,
+            });
+          }
+          return acc;
+        },
+        [] as UserWithProfile[]
+      );
       
       return uniqueUsers;
     }

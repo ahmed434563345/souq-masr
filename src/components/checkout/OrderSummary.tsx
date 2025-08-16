@@ -4,8 +4,17 @@ import { Separator } from '@/components/ui/separator';
 import { Button } from '@/components/ui/button';
 import { ShieldCheck } from 'lucide-react';
 
+interface CartItem {
+  id: string;
+  name: string;
+  image: string;
+  price: number;
+  size: string;
+  quantity: number;
+}
+
 interface OrderSummaryProps {
-  cartItems: any[];
+  cartItems: CartItem[];
   subtotal: number;
   shippingCost: number;
   tax: number;

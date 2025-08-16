@@ -18,16 +18,18 @@ interface ChatMessage {
   is_read: boolean;
 }
 
+interface MinimalUser { id: string; email?: string | null }
+
 const UserChatPage = () => {
   const [newMessage, setNewMessage] = useState('');
-  const [user, setUser] = useState<any>(null);
+  const [user, setUser] = useState<MinimalUser | null>(null);
   const messagesEndRef = useRef<HTMLDivElement>(null);
   const queryClient = useQueryClient();
 
   useEffect(() => {
     const getUser = async () => {
       const { data: { user } } = await supabase.auth.getUser();
-      setUser(user);
+      if (user) setUser({ id: user.id, email: typeof (user as { email?: string }).email === 'string' ? (user as { email?: string }).email! : null });
     };
     getUser();
   }, []);

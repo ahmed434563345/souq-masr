@@ -13,12 +13,12 @@ const CartWishlistCounter = ({ type, className = '' }: CartWishlistCounterProps)
 
   useEffect(() => {
     const updateCount = () => {
-      const items = JSON.parse(localStorage.getItem(type) || '[]');
+      const parsed = JSON.parse(localStorage.getItem(type) || '[]') as Array<{ quantity?: number }>
       if (type === 'cart') {
-        const totalItems = items.reduce((sum: number, item: any) => sum + (item.quantity || 1), 0);
+        const totalItems = parsed.reduce((sum: number, item: { quantity?: number }) => sum + (item.quantity || 1), 0);
         setCount(totalItems);
       } else {
-        setCount(items.length);
+        setCount(parsed.length);
       }
     };
 

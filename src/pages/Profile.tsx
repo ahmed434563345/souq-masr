@@ -25,8 +25,12 @@ interface ProfileData {
   created_at: string;
 }
 
+interface MinimalUser { id: string; email?: string | null }
+
+interface RecentItem { id: string; image: string; name: string; category: string }
+
 const Profile = () => {
-  const [user, setUser] = useState(null);
+  const [user, setUser] = useState<MinimalUser | null>(null);
   const navigate = useNavigate();
   const queryClient = useQueryClient();
 
@@ -38,7 +42,7 @@ const Profile = () => {
         navigate('/signin');
         return;
       }
-      setUser(user);
+      setUser({ id: user.id, email: (user as { email?: string }).email ?? null });
     };
 
     getUser();
@@ -48,7 +52,7 @@ const Profile = () => {
       if (event === 'SIGNED_OUT') {
         navigate('/signin');
       } else if (session?.user) {
-        setUser(session.user);
+        setUser({ id: session.user.id, email: (session.user as { email?: string }).email ?? null });
       }
     });
 
@@ -91,7 +95,7 @@ const Profile = () => {
 
   // Update profile mutation
   const updateProfileMutation = useMutation({
-    mutationFn: async (profileData: any) => {
+    mutationFn: async (profileData: Partial<Omit<ProfileData, 'id' | 'created_at'>>) => {
       if (!user?.id) throw new Error('No user found');
       
       const { error } = await supabase
@@ -121,21 +125,21 @@ const Profile = () => {
   const handleUpdateProfile = (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
     const formData = new FormData(e.currentTarget);
-    const profileData = {
-      email: user?.email,
-      first_name: formData.get('first_name'),
-      last_name: formData.get('last_name'),
-      phone: formData.get('phone'),
-      address: formData.get('address'),
-      city: formData.get('city')
+    const profileData: Partial<Omit<ProfileData, 'id' | 'created_at'>> = {
+      email: user?.email ?? null,
+      first_name: String(formData.get('first_name') ?? ''),
+      last_name: String(formData.get('last_name') ?? ''),
+      phone: String(formData.get('phone') ?? ''),
+      address: String(formData.get('address') ?? ''),
+      city: String(formData.get('city') ?? ''),
     };
     updateProfileMutation.mutate(profileData);
   };
 
   // Add recents from localStorage:
-  const [recent, setRecent] = useState<any[]>([]);
+  const [recent, setRecent] = useState<RecentItem[]>([]);
   useEffect(() => {
-    const viewed = JSON.parse(localStorage.getItem('recentlyViewed') || '[]');
+    const viewed = JSON.parse(localStorage.getItem('recentlyViewed') || '[]') as RecentItem[];
     setRecent(viewed);
   }, []);
 
@@ -324,7 +328,7 @@ const Profile = () => {
                   <p className="text-muted-foreground">No products viewed recently.</p>
                 ) : (
                   <div className="grid md:grid-cols-3 gap-4">
-                    {recent.map((prod: any) => (
+                    {recent.map((prod: RecentItem) => (
                       <Link key={prod.id} to={`/product/${prod.id}`}>
                         <div className="border p-2 rounded hover:bg-accent transition">
                           <img src={prod.image} alt={prod.name} className="w-full h-32 object-cover mb-2 rounded" />

@@ -85,7 +85,7 @@ const AdminDashboard = () => {
 
   // Update product mutation
   const updateProductMutation = useMutation({
-    mutationFn: async ({ id, updates }: { id: string; updates: any }) => {
+    mutationFn: async ({ id, updates }: { id: string; updates: Partial<{ name: string; price: number; stock: number; description?: string }> }) => {
       const { error } = await supabase
         .from('products')
         .update({ ...updates, updated_at: new Date().toISOString() })
@@ -122,21 +122,21 @@ const AdminDashboard = () => {
   });
 
   // Calculate analytics data
-  const dailyVisitors = analytics.reduce((acc: any, visit) => {
+  const dailyVisitors = analytics.reduce((acc: Record<string, number>, visit: { created_at: string }) => {
     const date = new Date(visit.created_at).toLocaleDateString();
     acc[date] = (acc[date] || 0) + 1;
     return acc;
-  }, {});
+  }, {} as Record<string, number>);
 
   const chartData = Object.entries(dailyVisitors).map(([date, count]) => ({
     date,
-    visitors: count
+    visitors: count as number
   })).slice(-7);
 
-  const orderStatusData = orders.reduce((acc: any, order) => {
+  const orderStatusData = orders.reduce((acc: Record<string, number>, order: { status: string }) => {
     acc[order.status] = (acc[order.status] || 0) + 1;
     return acc;
-  }, {});
+  }, {} as Record<string, number>);
 
   const pieData = Object.entries(orderStatusData).map(([status, count]) => ({
     name: status,
@@ -340,7 +340,13 @@ const AdminDashboard = () => {
 };
 
 // Editable Product Form Component
-const EditableProductForm = ({ product, onSave, onCancel }: any) => {
+interface EditableProductFormProps {
+  product: { id: string; name: string; price: number; stock: number; description?: string };
+  onSave: (updates: Partial<{ name: string; price: number; stock: number; description?: string }>) => void;
+  onCancel: () => void;
+}
+
+const EditableProductForm = ({ product, onSave, onCancel }: EditableProductFormProps) => {
   const [formData, setFormData] = useState({
     name: product.name,
     price: product.price,
